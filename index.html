@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Керемет талаа</title>
+<meta name="theme-color" content="#150b2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#150b2e;--bg2:#2c1260;--gold:#ffcb3d;--pink:#ff4f8b;--cyan:#35d6e0;--ink:#fff7e6;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+body{font:700 16px/1.35 system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:radial-gradient(ellipse 70% 40% at 20% 0,#ff4f8b55,transparent),radial-gradient(ellipse 70% 40% at 85% 0,#35d6e044,transparent),linear-gradient(var(--bg2),var(--bg) 70%);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;font-weight:900;cursor:pointer;border:0;border-radius:14px;padding:.75em 1.2em;color:#2a1d00;background:linear-gradient(#ffe07a,var(--gold));box-shadow:0 5px 0 #b27d00,0 8px 16px #0006;transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #b27d00}
+button:disabled{opacity:.4;box-shadow:none}
+button.ghost{color:var(--ink);background:#ffffff1a;box-shadow:0 4px 0 #0005;border:2px solid #ffffff44}
+input{font:inherit;width:100%;padding:.8em 1em;border-radius:12px;border:2px solid #ffffff44;background:#0b0618;color:var(--ink);user-select:text}
+.screen{display:none;height:100%}.screen.on{display:flex}
+.center{flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:16px}
+.logo{font-size:clamp(2.6rem,12vw,5.5rem);font-weight:900;line-height:.95;color:var(--gold);text-shadow:0 4px 0 #b27d00,0 0 40px #ffcb3d88;transform:rotate(-3deg)}
+.logo small{display:block;font-size:.4em;color:var(--cyan);text-shadow:none;margin-top:.4em;letter-spacing:.1em}
+.big{font-size:1.4rem;padding:.8em 2.2em}
+.pulse{animation:pulse 1.3s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.form{width:min(92vw,380px);display:grid;gap:10px}
+#game{flex-direction:column;gap:6px;padding:8px}
+.players{grid-area:pl;display:flex;gap:6px;overflow-x:auto;padding:2px}
+.pl{flex:1 0 92px;background:#ffffff14;border:2px solid transparent;border-radius:12px;padding:5px 9px;transition:.2s;min-width:0}
+.pl.cur{border-color:var(--gold);background:#ffcb3d26;box-shadow:0 0 18px #ffcb3d66;transform:translateY(-2px)}
+.pl b{display:block;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .r{font-size:1.35rem;font-weight:900;color:var(--gold)}
+.pl small{display:block;font-size:.7rem;color:#c9bde8;white-space:nowrap}
+.stage{grid-area:st;flex:1;min-height:0;display:grid;place-items:center}
+.wheelbox{position:relative;height:100%;max-width:100%;aspect-ratio:1}
+#wheel{width:100%;height:100%;transition:transform 4.5s cubic-bezier(.12,.6,.1,1);filter:drop-shadow(0 0 22px #ff4f8b88)}
+.ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:13px solid transparent;border-top:30px solid #fff;filter:drop-shadow(0 3px 3px #000a)}
+.hub{position:absolute;left:50%;top:50%;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#fff,#ffcb3d 60%,#b27d00);box-shadow:0 0 0 5px #150b2e,0 0 20px #000a}
+.info{grid-area:qb}
+.q{background:#00000044;border-radius:12px;padding:8px 12px;font-size:.95rem;border-left:5px solid var(--pink)}
+.q small{color:var(--cyan);display:block}
+.board{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:8px 0}
+.tile{width:clamp(28px,8.5vw,50px);aspect-ratio:3/4;border-radius:7px;display:grid;place-items:center;font-size:clamp(1.1rem,5vw,1.9rem);font-weight:900;color:#1a0f33;background:linear-gradient(#5b3bb8,#3a2182);box-shadow:inset 0 -4px 0 #0005}
+.tile.open{background:linear-gradient(#fff,#ffe9a8)}
+.tile.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.35) rotate(-6deg)}}
+.msg{min-height:2.8em;font-size:1rem;text-align:center}.msg b{color:var(--gold)}
+.bar{grid-area:bar;display:flex;gap:8px}
+.bar #spin{flex:1;font-size:1.25rem}
+.kb{position:fixed;left:0;right:0;bottom:0;background:#0d0620f2;border-top:3px solid var(--gold);border-radius:20px 20px 0 0;padding:10px 8px calc(10px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s;z-index:5;max-width:560px;margin:0 auto}
+.kb.show{transform:none}
+.kb h3{margin:0 0 8px;text-align:center;font-size:.95rem;color:var(--gold)}
+.keys{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.keys button{padding:.6em 0;font-size:1.05rem;box-shadow:0 3px 0 #b27d00;border-radius:9px}
+.keys button:disabled{background:#3a2e5c;color:#fff4;box-shadow:none}
+.kb .ghost{width:100%;margin-top:9px;padding:.55em}
+.mute{position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:9;padding:.3em .55em;font-size:1.1rem;border-radius:10px}
+@media(min-width:900px) and (min-aspect-ratio:5/4){
+ #game{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"pl pl" "st qb" "st bar";gap:12px 28px;padding:14px 24px}
+ .info{align-self:center}.q{font-size:1.2rem}.tile{width:clamp(34px,4vw,60px)}.msg{font-size:1.2rem}
+}
+dialog{border:3px solid var(--gold);border-radius:20px;background:#1d0f40;color:var(--ink);padding:22px;width:min(92vw,400px);text-align:center}
+dialog::backdrop{background:#000b}
+dialog h2{margin:0 0 8px;color:var(--gold)}
+.word{font-size:2rem;font-weight:900;letter-spacing:.12em;color:var(--cyan);margin:6px 0}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.rank{list-style:none;padding:0;margin:0;width:min(92vw,400px)}
+.rank li{display:flex;justify-content:space-between;gap:8px;padding:10px 14px;background:#ffffff18;border-radius:12px;margin-bottom:7px}
+.rank li:first-child{background:linear-gradient(#ffe07a,var(--gold));color:#2a1d00;font-size:1.2rem}
+.cf{position:fixed;top:-20px;width:9px;height:15px;z-index:20;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.pulse,.tile.pop{animation:none}#wheel{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<button class="mute ghost" id="mute" aria-label="Үн">🔊</button>
+
+<section id="splash" class="screen center on">
+  <div class="logo">КЕРЕМЕТ<br>ТАЛАА<small>3–5 ДОС МЕНЕН ОЙНОЙБУЗ</small></div>
+  <button class="big pulse" id="go">ОЮНДУ БАШТОО</button>
+</section>
+
+<section id="setup" class="screen center">
+  <div class="logo" style="font-size:2.2rem;transform:none">Оюнчулар</div>
+  <div class="form" id="names"></div>
+  <button class="big" id="start">Баштоо!</button>
+</section>
+
+<section id="game" class="screen">
+  <div class="players" id="players"></div>
+  <div class="stage"><div class="wheelbox"><canvas id="wheel" width="900" height="900"></canvas><div class="ptr"></div><div class="hub"></div></div></div>
+  <div class="info">
+    <div class="q"><small id="rnd"></small><span id="question"></span></div>
+    <div class="board" id="board"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="bar"><button class="ghost" id="guess">Сөздү айтам</button><button id="spin">АЙЛАНТ!</button></div>
+</section>
+
+<section id="end" class="screen center">
+  <div class="logo" style="font-size:2.4rem;transform:none">Оюн бүттү!</div>
+  <ul class="rank" id="rank"></ul>
+  <button class="big" id="again">Кайра ойноо</button>
+</section>
+
+<div class="kb" id="kb"><h3 id="kbT">Тамга атаңыз</h3><div class="keys" id="keys"></div><button class="ghost" id="guess2">Сөздү айтам</button></div>
+
+<dialog id="dlgGuess"><h2>Сөздү айтыңыз</h2><p style="margin:0 0 10px;opacity:.8">Ката кетсе, кезек өтөт.</p><input id="guessIn" autocomplete="off"><div class="btns"><button class="ghost" id="gCancel">Жабуу</button><button id="gOk">Текшерүү</button></div></dialog>
+<dialog id="dlgRound"><h2 id="rTitle"></h2><div class="word" id="rWord"></div><p id="rText"></p><div class="btns"><button id="rNext">Улантуу</button></div></dialog>
+
+<script>
+const WORDS=[
+["Кыргызстандын борбору","БИШКЕК"],["Кыргыздын улуу эпосу","МАНАС"],
+["Кыргызстандагы белгилүү туздуу көл","ЫСЫККӨЛ"],["Боз үйдүн үстүндөгү тегерек жыгач","ТҮНДҮК"],
+["Бээнин сүтүнөн жасалган улуттук ичимдик","КЫМЫЗ"],["Үч кылдуу улуттук музыкалык аспап","КОМУЗ"],
+["«Жамийла» повестинин автору","АЙТМАТОВ"],["Майда куурулган камырдан жасалган нан","БООРСОК"],
+["Кыргызстандагы эң бийик чоку","ЖЕҢИШ"],["Кыргыз желегинин ортосундагы жарык нерсе","КҮН"],
+["Тоодо жашаган, мыкты көрө турган куштардын падышасы","БҮРКҮТ"],["Кышында жааган ак нерсе","КАР"],
+["Кыргызстандагы эң узун дарыя","НАРЫН"],["Сулайман-Тоо турган түштүк шаар","ОШ"],
+["Асманда пайда болуп, жамгыр берет","БУЛУТ"],["Чайга салынган таттуу ак порошок","ШЕКЕР"],
+["Кыргыздардын жаңы жылы — март айында","НООРУЗ"],["Беш бармак менен жей турган улуттук тамак","БЕШБАРМАК"],
+["Кыргыздын улуттук ак баш кийими","КАЛПАК"],["Кыргызстандын акчасы","СОМ"],
+["Жолдо кызыл, сары, жашыл жанган шайман","СВЕТОФОР"],["Тоодо өсөт, дайыма жашыл турат","АРЧА"]
+];
+const SECT=[{t:300},{k:"x2",l:"×2"},{k:"bank",l:"Банкрот"},{t:500},{k:"shield",l:"🛡️"},{t:600},{k:"skip",l:"Өткөр"},{t:400},{k:"hint",l:"💡"},{k:"bank",l:"Банкрот"},{t:1000},{k:"prize",l:"🎁"}];
+const COL={x2:"#ff8a1f",bank:"#16101f",shield:"#2fb7c4",skip:"#7d7792",hint:"#ffd84a",prize:"#ffcb3d"};
+const PR=[["🍖","Бешбармак"],["🥟","Самса"],["🍯","Бал"],["🥛","Кымыз"],["🍞","Боорсок"]];
+const KG="АБВГДЕЁЖЗИЙКЛМНҢОӨПРСТУҮФХЦЧШЩЪЫЬЭЮЯ",ROUNDS=3,BONUS=500,PRIZE_PTS=300;
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const norm=s=>s.toUpperCase().replace(/[^А-ЯЁҢӨҮ]/g,"");
+let G,muted=false,ac;
+
+// sound
+function tone(f,d=.1,t="square",v=.07,at=0){if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d)}
+const SFX={tick:()=>tone(900,.03,"square",.04),good:()=>{tone(660,.12,"triangle",.12);tone(880,.2,"triangle",.12,.1)},bad:()=>tone(170,.4,"sawtooth",.1),bank:()=>[400,300,200,120].forEach((f,i)=>tone(f,.2,"sawtooth",.1,i*.15)),prize:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,.15,"triangle",.12,i*.08)),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.25,"triangle",.13,i*.13))};
+const sfx=n=>SFX[n]();
+const vib=n=>navigator.vibrate&&!muted&&navigator.vibrate(n);
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊"};
+function boom(){const c=["#ffcb3d","#ff4f8b","#35d6e0","#fff"];for(let i=0;i<46;i++){const d=document.createElement("div");d.className="cf";d.style.left=Math.random()*100+"vw";d.style.background=c[i%4];d.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+
+// screens
+$("go").onclick=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();sfx("good");show("setup")};
+for(let i=0;i<5;i++){const inp=document.createElement("input");inp.maxLength=12;inp.value=i<3?"Оюнчу "+(i+1):"";inp.placeholder=(i+1)+"-оюнчу (милдеттүү эмес)";$("names").appendChild(inp)}
+$("start").onclick=()=>{const n=[...$("names").children].map(i=>i.value.trim()).filter(Boolean);if(n.length<2){alert("Эң аз 2 оюнчу керек");return}newGame(n)};
+$("again").onclick=()=>show("setup");
+
+// wheel
+const cv=$("wheel"),cx=cv.getContext("2d");
+function drawWheel(){
+  const S=900,c=450,r=430,n=SECT.length,a=2*Math.PI/n;
+  cx.clearRect(0,0,S,S);
+  cx.beginPath();cx.arc(c,c,r+16,0,7);cx.fillStyle="#ffcb3d";cx.fill();
+  const R=r-34;
+  SECT.forEach((s,i)=>{
+    const a0=-Math.PI/2+i*a;
+    cx.beginPath();cx.moveTo(c,c);cx.arc(c,c,R,a0,a0+a);cx.closePath();
+    cx.fillStyle=s.t?(i%2?"#6c3bd1":"#d12f86"):COL[s.k];cx.fill();cx.lineWidth=5;cx.strokeStyle="#fff7e6";cx.stroke();
+    cx.save();cx.translate(c,c);cx.rotate(a0+a/2);cx.textAlign="right";cx.textBaseline="middle";
+    cx.fillStyle=s.k==="bank"?"#ff5a5a":(s.k==="hint"||s.k==="prize")?"#2a1d00":"#fff";
+    cx.font="900 "+(s.t?68:s.l.length>3&&!/\p{Emoji}/u.test(s.l)?46:78)+"px system-ui,Arial,sans-serif";
+    cx.fillText(s.t||s.l,R-26,0);cx.restore();
+  });
+  for(let i=0;i<24;i++){const b=i*Math.PI/12;cx.beginPath();cx.arc(c+Math.cos(b)*(r-9),c+Math.sin(b)*(r-9),8,0,7);cx.fillStyle=i%2?"#fff":"#ff4f8b";cx.fill()}
+}
+drawWheel();
+
+// game
+const cur=()=>G.P[G.cur];
+function newGame(names){
+  G={P:names.map(n=>({n,t:0,r:0,sh:0,pr:[]})),cur:0,r:-1,W:[...WORDS].sort(()=>Math.random()-.5).slice(0,ROUNDS),rot:0};
+  $("keys").innerHTML="";
+  [...KG].forEach(l=>{const b=document.createElement("button");b.textContent=l;b.dataset.l=l;b.onclick=()=>pick(l);$("keys").appendChild(b)});
+  show("game");nextRound();
+}
+function nextRound(){
+  G.r++;if(G.r>=ROUNDS)return finish();
+  [G.q,G.w]=G.W[G.r];G.open=new Set();G.used=new Set();G.P.forEach(p=>p.r=0);
+  G.cur=G.r%G.P.length;G.ph="spin";
+  $("rnd").textContent=`${G.r+1}-тур / ${ROUNDS} · ${G.w.length} тамга`;$("question").textContent=G.q;
+  say(`<b>${esc(cur().n)}</b>, барабанды айлантыңыз!`);draw();
+}
+function say(h){$("msg").innerHTML=h}
+function draw(pop){
+  $("players").innerHTML=G.P.map((p,i)=>`<div class="pl ${i===G.cur?"cur":""}"><b>${esc(p.n)}</b><span class="r">${p.r}</span><small>${"🛡️".repeat(p.sh)}${p.pr.map(x=>x[0]).join("")||"&nbsp;"}</small><small>банкта: ${p.t}</small></div>`).join("");
+  $("board").innerHTML=[...G.w].map(c=>{const o=G.open.has(c);return `<div class="tile ${o?"open":""} ${o&&pop===c?"pop":""}">${o?c:""}</div>`}).join("");
+  $("spin").disabled=G.ph!=="spin";
+  $("guess").disabled=G.ph!=="spin";
+  $("kb").classList.toggle("show",G.ph==="letter");
+  $("keys").querySelectorAll("button").forEach(b=>b.disabled=G.used.has(b.dataset.l));
+  const cc=document.querySelector(".pl.cur");cc&&cc.scrollIntoView({inline:"center",block:"nearest"});
+}
+const done=()=>[...G.w].every(c=>G.open.has(c));
+function pass(m){G.cur=(G.cur+1)%G.P.length;G.ph="spin";say(m+` Кезек: <b>${esc(cur().n)}</b>.`);draw()}
+function again(m,pop){G.ph="spin";say(m);draw(pop)}
+
+$("spin").onclick=()=>{
+  G.ph="busy";draw();say("Барабан айланууда…");
+  const D=1440+Math.random()*360;G.rot+=D;cv.style.transform=`rotate(${G.rot}deg)`;
+  for(let k=1;k*30<D;k++){setTimeout(()=>sfx("tick"),4500*(1-Math.pow(1-k*30/D,1/3)))}
+  setTimeout(()=>land(SECT[Math.floor(((360-G.rot%360)%360)/30)]),4600);
+};
+function land(s){
+  const p=cur();vib(40);
+  if(s.t){G.pts=s.t;G.ph="letter";$("kbT").textContent=`${s.t} упай — тамга атаңыз`;say(`Сектор <b>${s.t}</b>. Тамга атаңыз!`);sfx("good");draw()}
+  else if(s.k==="x2"){G.pts=800;G.ph="letter";$("kbT").textContent="×2 — ар бир тамга 800 упай";say("<b>×2!</b> Ар бир тамга 800 упай.");sfx("prize");draw()}
+  else if(s.k==="bank"){if(p.sh){p.sh--;sfx("good");again("🛡️ Калкан банкроттон сактады! Дагы айлантыңыз.")}else{p.r=0;sfx("bank");vib([100,50,200]);pass(`Банкрот! <b>${esc(p.n)}</b> турдун упайларын жоготту.`)}}
+  else if(s.k==="skip"){sfx("bad");pass("Жүрүш өттү.")}
+  else if(s.k==="shield"){p.sh++;sfx("prize");again("🛡️ Калкан алдыңыз! Банкроттон же ката тамгадан сактайт. Дагы айлантыңыз.")}
+  else if(s.k==="hint"){const rest=[...new Set(G.w)].filter(c=>!G.open.has(c)),c=rest[Math.random()*rest.length|0];G.open.add(c);G.used.add(c);sfx("prize");if(done())return win(p,"кеңеш менен сөздү ачты");again(`💡 Кеңеш: «${c}» тамгасы ачылды! Дагы айлантыңыз.`,c)}
+  else if(s.k==="prize"){const x=PR[Math.random()*PR.length|0];p.pr.push(x);sfx("prize");boom();again(`🎁 Сыйлык: ${x[0]} <b>${x[1]}</b>! Дагы айлантыңыз.`)}
+}
+function pick(l){
+  if(G.ph!=="letter"||G.used.has(l))return;
+  G.used.add(l);const p=cur(),n=[...G.w].filter(c=>c===l).length;
+  if(n){
+    [...G.w].forEach(c=>c===l&&G.open.add(c));p.r+=n*G.pts;sfx("good");vib(30);
+    if(done())return win(p,"соңку тамганы ачты");
+    again(`«${l}» тамгасы бар (×${n})! <b>+${n*G.pts}</b>. Дагы айлантыңыз.`,l);
+  }else if(p.sh){p.sh--;sfx("bad");again(`«${l}» тамгасы жок, бирок 🛡️ калкан сактады. Дагы айлантыңыз.`)}
+  else{sfx("bad");vib(200);pass(`«${l}» тамгасы жок.`)}
+}
+function askWord(){$("guessIn").value="";$("dlgGuess").showModal();setTimeout(()=>$("guessIn").focus(),60)}
+$("guess").onclick=$("guess2").onclick=askWord;
+$("gCancel").onclick=()=>$("dlgGuess").close();
+$("guessIn").onkeydown=e=>e.key==="Enter"&&$("gOk").click();
+$("gOk").onclick=()=>{
+  const v=norm($("guessIn").value);$("dlgGuess").close();if(!v)return;
+  if(v===G.w){[...G.w].forEach(c=>G.open.add(c));win(cur(),"сөздү туура айтты")}
+  else{sfx("bad");pass(`<b>${esc(cur().n)}</b> сөздү туура эмес айтты.`)}
+};
+function win(p,how){
+  G.ph="done";draw();p.t+=p.r+BONUS;sfx("win");boom();
+  $("rTitle").textContent=`${p.n} бул турда жеңди!`;$("rWord").textContent=G.w;
+  $("rText").textContent=`${p.n} ${how}. Банкка: ${p.r} упай + ${BONUS} бонус.`;
+  $("rNext").textContent=G.r+1>=ROUNDS?"Жыйынтык":"Кийинки тур";$("dlgRound").showModal();
+}
+$("rNext").onclick=()=>{$("dlgRound").close();nextRound()};
+$("dlgRound").addEventListener("cancel",e=>e.preventDefault());
+function finish(){
+  G.P.forEach(p=>p.f=p.t+p.pr.length*PRIZE_PTS);
+  const s=[...G.P].sort((a,b)=>b.f-a.f);
+  $("rank").innerHTML=s.map((p,i)=>`<li><span>${i?"":"🏆 "}${esc(p.n)} ${p.pr.map(x=>x[0]).join("")}</span><span>${p.f}</span></li>`).join("")+`<li style="background:none;justify-content:center;font-size:.8rem;opacity:.7">Ар бир сыйлык = +${PRIZE_PTS} упай</li>`;
+  show("end");boom();sfx("win");
+}
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
